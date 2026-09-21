@@ -1,5 +1,0 @@
-package com.klef.ms.repository;
-
-public interface UserRepository {
-
-}
