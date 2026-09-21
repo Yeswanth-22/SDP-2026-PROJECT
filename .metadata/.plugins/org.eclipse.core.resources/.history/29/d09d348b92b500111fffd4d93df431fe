@@ -1,0 +1,7 @@
+# Circuit Breaker Configuration
+
+resilience4j.circuitbreaker.instances.VehicleService.registerHealthIndicator=true
+resilience4j.circuitbreaker.instances.VehicleService.slidingWindowSize=5
+resilience4j.circuitbreaker.instances.VehicleService.minimumNumberOfCalls=3
+resilience4j.circuitbreaker.instances.VehicleService.failureRateThreshold=50
+resilience4j.circuitbreaker.instances.VehicleService.waitDurationInOpenState=10s
