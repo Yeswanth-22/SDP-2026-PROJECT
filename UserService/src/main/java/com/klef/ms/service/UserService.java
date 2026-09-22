@@ -2,6 +2,8 @@ package com.klef.ms.service;
 
 import java.util.List;
 
+import org.springframework.security.core.userdetails.UserDetails;
+
 import com.klef.ms.dto.LoginRequest;
 import com.klef.ms.dto.UserRequest;
 import com.klef.ms.dto.UserResponse;
@@ -15,15 +17,22 @@ public interface UserService {
 
     UserResponse getUserById(Long id);
 
-    UserResponse updateUser(Long id, UserRequest request);
+    UserResponse updateUser(
+            Long id,
+            UserRequest request);
 
     String deleteUser(Long id);
 
-    UserResponse userLogin(LoginRequest request);
+    UserResponse userLogin(
+            LoginRequest request);
 
     String activateUser(Long id);
 
     String deactivateUser(Long id);
 
     List<VehicleResponse> displayAllVehicles();
+
+    // Used by JwtFilter
+    UserDetails loadUserByUsername(
+            String username);
 }

@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -33,16 +34,19 @@ public class UserController {
     @Autowired
     private UserService service;
 
+    // Public
     @GetMapping("/")
     public String home() {
         return "DriveEase User Service";
     }
 
+    // Public
     @GetMapping("/test")
     public String test() {
         return "User Service Test API Call";
     }
 
+    // Public - Registration
     @PostMapping("/add")
     public ResponseEntity<UserResponse> saveUser(
             @Valid @RequestBody UserRequest request) {
@@ -53,19 +57,27 @@ public class UserController {
         );
     }
 
+    // ADMIN only
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/displayall")
     public ResponseEntity<List<UserResponse>> getAllUsers() {
 
-        return ResponseEntity.ok(service.getAllUsers());
+        return ResponseEntity.ok(
+                service.getAllUsers());
     }
 
+    // ADMIN, MANAGER, USER
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','USER')")
     @GetMapping("/display/{id}")
     public ResponseEntity<UserResponse> getUserById(
             @PathVariable Long id) {
 
-        return ResponseEntity.ok(service.getUserById(id));
+        return ResponseEntity.ok(
+                service.getUserById(id));
     }
 
+    // ADMIN, MANAGER, USER
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','USER')")
     @PutMapping("/update/{id}")
     public ResponseEntity<UserResponse> updateUser(
             @PathVariable Long id,
@@ -76,6 +88,8 @@ public class UserController {
         );
     }
 
+    // ADMIN only
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<String> deleteUser(
             @PathVariable Long id) {
@@ -85,6 +99,8 @@ public class UserController {
         );
     }
 
+    // ADMIN only
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/activate/{id}")
     public ResponseEntity<String> activateUser(
             @PathVariable Long id) {
@@ -94,6 +110,8 @@ public class UserController {
         );
     }
 
+    // ADMIN only
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/deactivate/{id}")
     public ResponseEntity<String> deactivateUser(
             @PathVariable Long id) {
@@ -103,6 +121,7 @@ public class UserController {
         );
     }
 
+    // Public - Login
     @PostMapping("/login")
     public ResponseEntity<UserResponse> userLogin(
             @Valid @RequestBody LoginRequest request) {
@@ -112,6 +131,8 @@ public class UserController {
         );
     }
 
+    // ADMIN, MANAGER, USER
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','USER')")
     @GetMapping("/vehicles")
     public ResponseEntity<List<VehicleResponse>> displayAllVehicles() {
 
