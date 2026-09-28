@@ -1,4 +1,4 @@
-package com.klef.ms.entity;
+package com.klef.sdp.entity;
 
 public enum  VehicleStatus {
 	    AVAILABLE,

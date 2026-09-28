@@ -1,4 +1,4 @@
-package com.klef.ms.configuration;
+package com.klef.sdp.configuration;
 
 import java.util.List;
 

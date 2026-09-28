@@ -1,4 +1,4 @@
-package com.klef.ms.service;
+package com.klef.sdp.service;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -6,12 +6,12 @@ import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.klef.ms.dto.VehicleRequest;
-import com.klef.ms.dto.VehicleResponse;
-import com.klef.ms.entity.Vehicle;
-import com.klef.ms.entity.VehicleStatus;
-import com.klef.ms.exception.ResourceNotFoundException;
-import com.klef.ms.repository.VehicleRepository;
+import com.klef.sdp.dto.VehicleRequest;
+import com.klef.sdp.dto.VehicleResponse;
+import com.klef.sdp.entity.Vehicle;
+import com.klef.sdp.entity.VehicleStatus;
+import com.klef.sdp.exception.ResourceNotFoundException;
+import com.klef.sdp.repository.VehicleRepository;
 
 @Service
 public class VehicleServiceImpl implements VehicleService {

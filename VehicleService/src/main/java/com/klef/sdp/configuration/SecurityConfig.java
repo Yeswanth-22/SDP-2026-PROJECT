@@ -1,4 +1,4 @@
-package com.klef.ms.configuration;
+package com.klef.sdp.configuration;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -9,7 +9,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-import com.klef.ms.security.JwtFilter;
+import com.klef.sdp.security.JwtFilter;
 
 @Configuration
 @EnableWebSecurity

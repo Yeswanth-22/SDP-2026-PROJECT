@@ -1,4 +1,4 @@
-package com.klef.ms.exception;
+package com.klef.sdp.exception;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;

@@ -1,6 +1,6 @@
-package com.klef.ms.dto;
+package com.klef.sdp.dto;
 
-import com.klef.ms.entity.VehicleStatus;
+import com.klef.sdp.entity.VehicleStatus;
 import lombok.Builder;
 import lombok.Data;
 
