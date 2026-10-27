@@ -46,6 +46,6 @@ public class SwaggerConfig {
                                 .contact(
                                         new Contact()
                                                 .name("DriveEase")
-                                                .email("yesh@gmail.com")));
+                                                .email("dhanu@gmail.com")));
     }
 }

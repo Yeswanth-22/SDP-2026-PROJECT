@@ -30,30 +30,32 @@ public class BookingServiceImpl implements BookingService {
     private BookingRepository repository;
 
     private final UserClient userClient;
-
     private final VehicleClient vehicleClient;
 
     @Override
     public BookingResponse createBooking(BookingRequest request) {
 
-        // Get JWT from incoming request
+        validateDates(request);
+
         String authorization = getAuthorizationHeader();
 
-        // Send same JWT to User Service
-        UserResponse user =
-                userClient.getUserById(
-                        authorization,
-                        request.getUserId());
+        UserResponse user = userClient.getUserById(
+                authorization,
+                request.getUserId());
 
-        // Send same JWT to Vehicle Service
-        VehicleResponse vehicle =
-                vehicleClient.getVehicle(
-                        authorization,
-                        request.getVehicleId());
+        VehicleResponse vehicle = vehicleClient.getVehicle(
+                authorization,
+                request.getVehicleId());
 
-        long days = ChronoUnit.DAYS.between(
-                request.getStartDate(),
-                request.getEndDate());
+        long days = calculateRentalDays(request);
+
+        System.out.println("Vehicle ID: " + vehicle.getId());
+        System.out.println("Daily Rate: " + vehicle.getDailyRate());
+        System.out.println("Rental Days: " + days);
+
+        double totalAmount = vehicle.getDailyRate() * days;
+
+        System.out.println("Total Amount: " + totalAmount);
 
         Booking booking = Booking.builder()
                 .userId(user.getId())
@@ -61,19 +63,16 @@ public class BookingServiceImpl implements BookingService {
                 .startDate(request.getStartDate())
                 .endDate(request.getEndDate())
                 .status(BookingStatus.RESERVED)
-                .totalAmount(
-                        vehicle.getDailyRate() * days)
+                .totalAmount(totalAmount)
                 .build();
 
-        Booking savedBooking =
-                repository.save(booking);
+        Booking savedBooking = repository.save(booking);
 
         return mapToResponse(savedBooking);
     }
 
     @Override
     public List<BookingResponse> getAllBookings() {
-
         return repository.findAll()
                 .stream()
                 .map(this::mapToResponse)
@@ -82,78 +81,60 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     public BookingResponse getBookingById(Long id) {
-
-        Booking booking =
-                repository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Booking not found with id : " + id));
+        Booking booking = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Booking not found with id : " + id));
 
         return mapToResponse(booking);
     }
 
     @Override
-    public BookingResponse updateBooking(
-            Long id,
-            BookingRequest request) {
+    public BookingResponse updateBooking(Long id, BookingRequest request) {
 
-        Booking booking =
-                repository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Booking not found with id : " + id));
+        validateDates(request);
 
-        // Get JWT from incoming request
+        Booking booking = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Booking not found with id : " + id));
+
         String authorization = getAuthorizationHeader();
 
-        // Send same JWT to Vehicle Service
-        VehicleResponse vehicle =
-                vehicleClient.getVehicle(
-                        authorization,
-                        request.getVehicleId());
+        VehicleResponse vehicle = vehicleClient.getVehicle(
+                authorization,
+                request.getVehicleId());
 
-        // Send same JWT to User Service
-        UserResponse user =
-                userClient.getUserById(
-                        authorization,
-                        request.getUserId());
+        UserResponse user = userClient.getUserById(
+                authorization,
+                request.getUserId());
 
-        long days = ChronoUnit.DAYS.between(
-                request.getStartDate(),
-                request.getEndDate());
+        long days = calculateRentalDays(request);
+
+        double totalAmount = vehicle.getDailyRate() * days;
 
         booking.setUserId(user.getId());
         booking.setVehicleId(vehicle.getId());
         booking.setStartDate(request.getStartDate());
         booking.setEndDate(request.getEndDate());
         booking.setStatus(BookingStatus.RESERVED);
-        booking.setTotalAmount(
-                vehicle.getDailyRate() * days);
+        booking.setTotalAmount(totalAmount);
 
-        Booking updatedBooking =
-                repository.save(booking);
+        Booking updatedBooking = repository.save(booking);
 
         return mapToResponse(updatedBooking);
     }
 
     @Override
     public void cancelBooking(Long id) {
-
-        Booking booking =
-                repository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Booking not found with id : " + id));
+        Booking booking = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Booking not found with id : " + id));
 
         booking.setStatus(BookingStatus.CANCELLED);
-
         repository.save(booking);
     }
 
     @Override
-    public List<BookingResponse> getBookingsByUserId(
-            Long userId) {
-
+    public List<BookingResponse> getBookingsByUserId(Long userId) {
         return repository.findByUserId(userId)
                 .stream()
                 .map(this::mapToResponse)
@@ -162,24 +143,44 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     public BookingResponse returnVehicle(Long id) {
-
-        Booking booking =
-                repository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Booking not found with id : " + id));
+        Booking booking = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Booking not found with id : " + id));
 
         booking.setStatus(BookingStatus.RETURNED);
 
-        Booking updatedBooking =
-                repository.save(booking);
+        Booking updatedBooking = repository.save(booking);
 
         return mapToResponse(updatedBooking);
     }
 
-    private BookingResponse mapToResponse(
-            Booking booking) {
+    private long calculateRentalDays(BookingRequest request) {
 
+        long days = ChronoUnit.DAYS.between(
+                request.getStartDate(),
+                request.getEndDate());
+
+        if (days <= 0) {
+            throw new IllegalArgumentException(
+                    "End date must be after start date");
+        }
+
+        return days;
+    }
+
+    private void validateDates(BookingRequest request) {
+        if (request.getStartDate() == null || request.getEndDate() == null) {
+            throw new IllegalArgumentException(
+                    "Start date and end date are required");
+        }
+
+        if (request.getEndDate().isBefore(request.getStartDate())) {
+            throw new IllegalArgumentException(
+                    "End date cannot be before start date");
+        }
+    }
+
+    private BookingResponse mapToResponse(Booking booking) {
         return BookingResponse.builder()
                 .id(booking.getId())
                 .userId(booking.getUserId())
@@ -191,19 +192,14 @@ public class BookingServiceImpl implements BookingService {
                 .build();
     }
 
-    // Get JWT from the request sent to Booking Service
     private String getAuthorizationHeader() {
-
         ServletRequestAttributes attributes =
-                (ServletRequestAttributes)
-                        RequestContextHolder.getRequestAttributes();
+                (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
 
         if (attributes == null) {
             return null;
         }
 
-        return attributes
-                .getRequest()
-                .getHeader("Authorization");
+        return attributes.getRequest().getHeader("Authorization");
     }
 }

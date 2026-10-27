@@ -10,10 +10,10 @@
 		<relativePath /> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.klef.sdp</groupId>
-	<artifactId>booking-service</artifactId>
+	<artifactId>BookingService</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>booking-service</name>
-	<description>vehicle booking service</description>
+	<name>BookingService</name>
+	<description>booking service</description>
 	<url />
 	<licenses>
 		<license />

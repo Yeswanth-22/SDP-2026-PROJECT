@@ -18,14 +18,11 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain securityFilterChain(
-            HttpSecurity http,
-            JwtFilter jwtFilter) throws Exception {
-
+        HttpSecurity http,
+        JwtFilter jwtFilter) throws Exception {
         http
             .csrf(csrf -> csrf.disable())
-
             .formLogin(form -> form.disable())
-
             .httpBasic(httpBasic -> httpBasic.disable())
 
             .sessionManagement(session ->
@@ -36,14 +33,12 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
-                // Swagger
                 .requestMatchers(
                     "/swagger-ui/**",
                     "/v3/api-docs/**"
                     ,"/vehicle/"
                 ).permitAll()
 
-                // All other Vehicle APIs require JWT
                 .anyRequest().authenticated()
             )
 

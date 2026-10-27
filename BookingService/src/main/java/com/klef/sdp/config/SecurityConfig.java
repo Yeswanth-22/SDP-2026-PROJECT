@@ -18,27 +18,31 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain securityFilterChain(
-            HttpSecurity http,
-            JwtFilter jwtFilter) throws Exception {
-
+        HttpSecurity http,
+        JwtFilter jwtFilter) throws Exception {
         http
             .csrf(csrf -> csrf.disable())
             .formLogin(form -> form.disable())
             .httpBasic(httpBasic -> httpBasic.disable())
+
             .sessionManagement(session ->
                 session.sessionCreationPolicy(
                     SessionCreationPolicy.STATELESS
                 )
             )
+
             .authorizeHttpRequests(auth -> auth
+
                 .requestMatchers(
                     "/booking/",
                     "/booking/test",
                     "/swagger-ui/**",
                     "/v3/api-docs/**"
                 ).permitAll()
+
                 .anyRequest().authenticated()
             )
+
             .addFilterBefore(
                 jwtFilter,
                 UsernamePasswordAuthenticationFilter.class
