@@ -23,7 +23,7 @@ public class Vehicle {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long vehicleId;
 
     @Column(nullable = false, unique = true)
     private String vehicleNumber;
@@ -40,4 +40,8 @@ public class Vehicle {
 
     @Column(nullable = false)
     private Double dailyRate;
+
+    // Price per kilometer for trip cost calculation
+    @Column(nullable = false)
+    private Double pricePerKm;
 }

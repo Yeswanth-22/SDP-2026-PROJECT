@@ -21,6 +21,11 @@ public class VehicleRequest {
     @NotNull(message = "Status is required")
     private VehicleStatus status;
 
+    @NotNull(message = "Daily rate is required")
     @Positive(message = "Daily rate must be positive")
     private Double dailyRate;
+
+    @NotNull(message = "Price per km is required")
+    @Positive(message = "Price per km must be positive")
+    private Double pricePerKm;
 }
