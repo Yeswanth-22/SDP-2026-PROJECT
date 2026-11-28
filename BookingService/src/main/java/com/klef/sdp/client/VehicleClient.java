@@ -12,11 +12,13 @@ import com.klef.sdp.dto.VehicleResponse;
 @FeignClient(name = "VehicleService")
 public interface VehicleClient {
 
+    // Get Vehicle Details
     @GetMapping("/vehicle/display/{id}")
     VehicleResponse getVehicle(
             @RequestHeader("Authorization") String authorization,
             @PathVariable("id") Long id);
 
+    // Update Vehicle Status
     @PutMapping("/vehicle/status/{id}")
     VehicleResponse updateStatus(
             @RequestHeader("Authorization") String authorization,

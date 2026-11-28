@@ -24,7 +24,7 @@ public class SwaggerConfig {
                         .description("REST API Documentation")
                         .contact(new Contact()
                                 .name("yesh")
-                                .email("yesh@gmail.com")))
+                                .email("KL@gmail.com")))
 
                 .components(
                         new Components()

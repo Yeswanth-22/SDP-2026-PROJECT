@@ -3,6 +3,7 @@ package com.klef.sdp.dto;
 import java.time.LocalDate;
 
 import com.klef.sdp.entity.BookingStatus;
+import com.klef.sdp.entity.TripStatus;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -21,11 +22,21 @@ public class BookingResponse {
 
     private Long vehicleId;
 
+    private Long driverId;
+
     private LocalDate startDate;
 
     private LocalDate endDate;
 
+    private String source;
+
+    private String destination;
+
+    private Double tripCost;
+
+    private Integer numberOfPassengers;
+
     private BookingStatus status;
 
-    private Double totalAmount;
+    private TripStatus tripStatus;
 }

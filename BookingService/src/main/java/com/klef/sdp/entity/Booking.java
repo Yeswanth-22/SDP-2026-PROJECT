@@ -31,12 +31,24 @@ public class Booking {
 
     private Long vehicleId;
 
+    private Long driverId;
+
     private LocalDate startDate;
 
     private LocalDate endDate;
 
+    private String source;
+
+    private String destination;
+
+    private Double tripCost;
+
+    private Integer numberOfPassengers;
+
     @Enumerated(EnumType.STRING)
     private BookingStatus status;
 
-    private Double totalAmount;
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    private TripStatus tripStatus = TripStatus.NOT_ASSIGNED;
 }
