@@ -30,30 +30,30 @@ import lombok.RequiredArgsConstructor;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository repository;
-
     private final VehicleClient vehicleClient;
-
     private final PasswordEncoder passwordEncoder;
-
     private final JwtUtil jwtUtil;
 
     @Override
     public UserResponse saveUser(UserRequest request) {
 
+        Role role = Role.valueOf(
+                request.getRole().toUpperCase());
+
         User user = User.builder()
                 .name(request.getName())
                 .email(request.getEmail())
-
-                // Encrypt password before saving
-                .password(
-                        passwordEncoder.encode(
-                                request.getPassword()))
-
+                .password(passwordEncoder.encode(request.getPassword()))
                 .contact(request.getContact())
-                .role(Role.valueOf(
-                        request.getRole().toUpperCase()))
-                .licenseNumber(request.getLicenseNumber())
+                .role(role)
+                .licenseNumber(
+                        validateLicenseNumber(
+                                role,
+                                request.getLicenseNumber()))
                 .status(request.getStatus())
+                .driverAvailable(
+                        role == Role.DRIVER &&
+                        "ACTIVE".equalsIgnoreCase(request.getStatus()))
                 .build();
 
         User savedUser = repository.save(user);
@@ -82,37 +82,45 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserResponse updateUser(
-            Long id,
-            UserRequest request) {
+    public UserResponse updateUser(Long id, UserRequest request) {
 
         User user = repository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
                                 "User not found with ID: " + id));
 
+        Role previousRole = user.getRole();
+
+        Role role = Role.valueOf(
+                request.getRole().toUpperCase());
+
         user.setName(request.getName());
         user.setEmail(request.getEmail());
 
-        // Encrypt new password before updating
         user.setPassword(
-                passwordEncoder.encode(
-                        request.getPassword()));
+                passwordEncoder.encode(request.getPassword()));
 
         user.setContact(request.getContact());
-
-        user.setRole(
-                Role.valueOf(
-                        request.getRole().toUpperCase()));
+        user.setRole(role);
 
         user.setLicenseNumber(
-                request.getLicenseNumber());
+                validateLicenseNumber(
+                        role,
+                        request.getLicenseNumber()));
 
-        user.setStatus(
-                request.getStatus());
+        user.setStatus(request.getStatus());
 
-        User updatedUser =
-                repository.save(user);
+        if (role != Role.DRIVER ||
+                !"ACTIVE".equalsIgnoreCase(request.getStatus())) {
+
+            user.setDriverAvailable(false);
+
+        } else if (previousRole != Role.DRIVER) {
+
+            user.setDriverAvailable(true);
+        }
+
+        User updatedUser = repository.save(user);
 
         return mapToResponse(updatedUser);
     }
@@ -131,16 +139,13 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserResponse userLogin(
-            LoginRequest request) {
+    public UserResponse userLogin(LoginRequest request) {
 
-        User user = repository
-                .findByEmail(request.getEmail())
+        User user = repository.findByEmail(request.getEmail())
                 .orElseThrow(() ->
                         new UnauthorizedException(
                                 "Invalid email or password"));
 
-        // Compare entered password with BCrypt password
         if (!passwordEncoder.matches(
                 request.getPassword(),
                 user.getPassword())) {
@@ -149,19 +154,13 @@ public class UserServiceImpl implements UserService {
                     "Invalid email or password");
         }
 
-        // Load Spring Security UserDetails
         UserDetails userDetails =
-                loadUserByUsername(
-                        user.getEmail());
+                loadUserByUsername(user.getEmail());
 
-        // Generate JWT
         String token =
-                jwtUtil.generateToken(
-                        userDetails);
+                jwtUtil.generateToken(userDetails);
 
-        return mapToResponse(
-                user,
-                token);
+        return mapToResponse(user, token);
     }
 
     @Override
@@ -189,6 +188,10 @@ public class UserServiceImpl implements UserService {
 
         user.setStatus("INACTIVE");
 
+        if (user.getRole() == Role.DRIVER) {
+            user.setDriverAvailable(false);
+        }
+
         repository.save(user);
 
         return "User deactivated successfully.";
@@ -197,8 +200,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @CircuitBreaker(
             name = "VehicleService",
-            fallbackMethod = "VehicleServiceFallback"
-    )
+            fallbackMethod = "VehicleServiceFallback")
     public List<VehicleResponse> displayAllVehicles() {
 
         List<VehicleResponse> vehicles =
@@ -230,30 +232,95 @@ public class UserServiceImpl implements UserService {
         return Collections.emptyList();
     }
 
+    // Validate driver before assigning a vehicle
+    @Override
+    public Boolean validateDriver(Long driverId) {
+
+        User driver = repository
+                .findByIdAndRole(driverId, Role.DRIVER)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Driver not found with ID: " + driverId));
+
+        if (!"ACTIVE".equalsIgnoreCase(driver.getStatus())) {
+            throw new IllegalArgumentException(
+                    "Driver account is not active");
+        }
+
+        if (!Boolean.TRUE.equals(driver.getDriverAvailable())) {
+            throw new IllegalArgumentException(
+                    "Driver is currently unavailable");
+        }
+
+        return true;
+    }
+
+    // Update driver availability
+    @Override
+    public void updateDriverAvailability(
+            Long driverId,
+            Boolean available) {
+
+        if (available == null) {
+            throw new IllegalArgumentException(
+                    "Availability value is required");
+        }
+
+        User driver = repository
+                .findByIdAndRole(driverId, Role.DRIVER)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Driver not found with ID: " + driverId));
+
+        if (!"ACTIVE".equalsIgnoreCase(driver.getStatus())) {
+            throw new IllegalArgumentException(
+                    "Cannot update availability of an inactive driver");
+        }
+
+        driver.setDriverAvailable(available);
+
+        repository.save(driver);
+    }
+
     // Load user details for Spring Security
     @Override
-    public UserDetails loadUserByUsername(
-            String username) {
+    public UserDetails loadUserByUsername(String username) {
 
-        User user = repository
-                .findByEmail(username)
+        User user = repository.findByEmail(username)
                 .orElseThrow(() ->
                         new UsernameNotFoundException(
-                                "User not found with email: "
-                                        + username));
+                                "User not found with email: " + username));
 
         return org.springframework.security.core.userdetails.User
                 .withUsername(user.getEmail())
                 .password(user.getPassword())
                 .authorities(
                         new SimpleGrantedAuthority(
-                                "ROLE_"
-                                + user.getRole().name()))
+                                "ROLE_" + user.getRole().name()))
                 .build();
     }
 
-    private UserResponse mapToResponse(
-            User user) {
+    // Validate driving license for DRIVER role
+    private String validateLicenseNumber(
+            Role role,
+            String licenseNumber) {
+
+        if (role == Role.DRIVER) {
+
+            if (licenseNumber == null ||
+                    licenseNumber.isBlank()) {
+
+                throw new IllegalArgumentException(
+                        "License Number is required for DRIVER");
+            }
+
+            return licenseNumber.trim();
+        }
+
+        return null;
+    }
+
+    private UserResponse mapToResponse(User user) {
 
         return mapToResponse(user, null);
     }
@@ -268,9 +335,9 @@ public class UserServiceImpl implements UserService {
                 .email(user.getEmail())
                 .contact(user.getContact())
                 .role(user.getRole().name())
-                .licenseNumber(
-                        user.getLicenseNumber())
+                .licenseNumber(user.getLicenseNumber())
                 .status(user.getStatus())
+                .driverAvailable(user.getDriverAvailable())
                 .token(token)
                 .build();
     }
