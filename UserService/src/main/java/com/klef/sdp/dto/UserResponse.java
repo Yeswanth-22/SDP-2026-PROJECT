@@ -27,6 +27,8 @@ public class UserResponse {
 
     private String status;
 
+    private Boolean driverAvailable;
+
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String token;
 }

@@ -32,6 +32,13 @@ public interface UserService {
 
     List<VehicleResponse> displayAllVehicles();
 
+    // Driver management
+    Boolean validateDriver(Long driverId);
+
+    void updateDriverAvailability(
+            Long driverId,
+            Boolean available);
+
     // Used by JwtFilter
     UserDetails loadUserByUsername(
             String username);

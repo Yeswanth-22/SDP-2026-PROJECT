@@ -1,3 +1,4 @@
+
 package com.klef.sdp.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -24,17 +25,16 @@ public class UserRequest {
 
     @NotBlank(message = "Role is required")
     @Pattern(
-        regexp = "ADMIN|MANAGER|USER",
-        message = "Role must be one of ADMIN, MANAGER, USER"
+        regexp = "ADMIN|MANAGER|USER|DRIVER",
+        message = "Role must be one of ADMIN, MANAGER, USER, DRIVER"
     )
     @Schema(
         description = "User role",
-        allowableValues = {"ADMIN", "MANAGER", "USER"},
+        allowableValues = {"ADMIN", "MANAGER", "USER", "DRIVER"},
         example = "USER"
     )
     private String role;
 
-    @NotBlank(message = "License Number is required")
     private String licenseNumber;
 
     @NotBlank(message = "Status is required")

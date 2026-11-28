@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -41,9 +42,13 @@ public class User {
     @Column(nullable = false)
     private Role role;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = true, unique = true)
     private String licenseNumber;
 
     @Column(nullable = false)
     private String status;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private Boolean driverAvailable = false;
 }
