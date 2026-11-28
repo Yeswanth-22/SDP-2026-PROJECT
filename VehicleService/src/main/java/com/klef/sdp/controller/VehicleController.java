@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.klef.sdp.dto.VehicleRequest;
@@ -40,6 +41,7 @@ public class VehicleController {
         return "Vehicle Service Project";
     }
 
+    // Add Vehicle - ADMIN and MANAGER
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     @PostMapping("/add")
     public ResponseEntity<VehicleResponse> addVehicle(
@@ -50,6 +52,7 @@ public class VehicleController {
                 HttpStatus.CREATED);
     }
 
+    // Display All Vehicles
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER','USER')")
     @GetMapping("/displayAll")
     public ResponseEntity<List<VehicleResponse>> getAllVehicles() {
@@ -57,19 +60,19 @@ public class VehicleController {
         System.out.println(
                 "Vehicle Service instance running on port:" + port);
 
-        return ResponseEntity.ok(
-                service.getAllVehicles());
+        return ResponseEntity.ok(service.getAllVehicles());
     }
 
+    // Get Vehicle By ID
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER','USER')")
     @GetMapping("/display/{id}")
     public ResponseEntity<VehicleResponse> getVehicleById(
             @PathVariable Long id) {
 
-        return ResponseEntity.ok(
-                service.getVehicleById(id));
+        return ResponseEntity.ok(service.getVehicleById(id));
     }
 
+    // Update Vehicle - ADMIN and MANAGER
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     @PutMapping("/update/{id}")
     public ResponseEntity<VehicleResponse> updateVehicle(
@@ -80,6 +83,7 @@ public class VehicleController {
                 service.updateVehicle(id, request));
     }
 
+    // Delete Vehicle - ADMIN only
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<String> deleteVehicle(
@@ -91,6 +95,7 @@ public class VehicleController {
                 "Vehicle deleted successfully.");
     }
 
+    // Get Vehicles By Status
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER','USER')")
     @GetMapping("/displayByStatus/{status}")
     public ResponseEntity<List<VehicleResponse>> getVehiclesByStatus(
@@ -100,6 +105,18 @@ public class VehicleController {
                 service.getVehiclesByStatus(status));
     }
 
+    // Update Vehicle Status
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','USER')")
+    @PutMapping("/status/{id}")
+    public ResponseEntity<VehicleResponse> updateVehicleStatus(
+            @PathVariable Long id,
+            @RequestParam String status) {
+
+        return ResponseEntity.ok(
+                service.updateVehicleStatus(id, status));
+    }
+
+    // Service Instance
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER','USER')")
     @GetMapping("/instance")
     public String instance() {

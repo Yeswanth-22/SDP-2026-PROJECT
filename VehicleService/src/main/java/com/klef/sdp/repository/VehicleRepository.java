@@ -8,6 +8,7 @@ import com.klef.sdp.entity.Vehicle;
 import com.klef.sdp.entity.VehicleStatus;
 
 public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
-	 List<Vehicle> findByStatus(VehicleStatus status);
+
+    List<Vehicle> findByStatus(VehicleStatus status);
 
 }

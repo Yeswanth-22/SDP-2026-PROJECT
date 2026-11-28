@@ -7,10 +7,12 @@ import lombok.Data;
 @Data
 @Builder
 public class VehicleResponse {
-    private Long id;
+
+    private Long vehicleId;
     private String vehicleNumber;
     private String model;
     private String type;
     private VehicleStatus status;
     private Double dailyRate;
+    private Double pricePerKm;
 }

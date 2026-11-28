@@ -19,4 +19,7 @@ public interface VehicleService {
     void deleteVehicle(Long id);
 
     List<VehicleResponse> getVehiclesByStatus(VehicleStatus status);
+
+    // Status update (called by Booking Service via Feign)
+    VehicleResponse updateVehicleStatus(Long vehicleId, String status);
 }
