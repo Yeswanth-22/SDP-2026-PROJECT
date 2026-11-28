@@ -140,4 +140,30 @@ public class UserController {
                 service.displayAllVehicles()
         );
     }
+
+    // ADMIN and MANAGER - Validate driver
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    @GetMapping("/driver/{driverId}/validate")
+    public ResponseEntity<Boolean> validateDriver(
+            @PathVariable Long driverId) {
+
+        return ResponseEntity.ok(
+                service.validateDriver(driverId)
+        );
+    }
+
+    // ADMIN and MANAGER - Update driver availability
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    @PutMapping("/driver/{driverId}/availability/{available}")
+    public ResponseEntity<String> updateDriverAvailability(
+            @PathVariable Long driverId,
+            @PathVariable Boolean available) {
+
+        service.updateDriverAvailability(
+                driverId,
+                available);
+
+        return ResponseEntity.ok(
+                "Driver availability updated successfully.");
+    }
 }
